@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bank - Transaction</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Simple Bank</h1>
+    <button type="button" id="btn-back" class="secondary">Back to Dashboard</button>
+  </header>
+  <main>
+    <h2 id="page-title">New Transaction</h2>
+    <p>Account <strong id="txn-account"></strong> · Balance: <strong id="current-balance"></strong></p>
+
+    <form id="txn-form" novalidate>
+      <div class="field">
+        <label for="txn-type">Transaction Type</label>
+        <select id="txn-type">
+          <option value="deposit">Deposit</option>
+          <option value="withdraw">Withdraw</option>
+          <option value="transfer">Transfer</option>
+        </select>
+      </div>
+      <div class="field" id="target-row" style="display:none">
+        <label for="target-account">Target Account Number</label>
+        <input type="text" id="target-account" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input type="text" id="amount" autocomplete="off" placeholder="e.g. 100.00">
+        <span class="hint" id="limit-hint" style="display:none">Maximum per transfer: 5000.00</span>
+      </div>
+      <div class="buttons">
+        <button type="submit" id="btn-submit">Submit</button>
+      </div>
+    </form>
+
+    <div id="notification" class="notification" role="alert"></div>
+  </main>
+  <script src="js/bank.js"></script>
+  <script>
+    var number = Bank.currentAccountNumber();
+    if (!number) window.location.href = "index.html";
+
+    var typeSelect = document.getElementById("txn-type");
+    var params = new URLSearchParams(window.location.search);
+    var initialType = params.get("type");
+    if (["deposit", "withdraw", "transfer"].indexOf(initialType) >= 0) typeSelect.value = initialType;
+
+    function refresh() {
+      var acc = Bank.getAccount(number);
+      document.getElementById("txn-account").textContent = acc.number;
+      document.getElementById("current-balance").textContent = formatMoney(acc.balance);
+      var isTransfer = typeSelect.value === "transfer";
+      document.getElementById("target-row").style.display = isTransfer ? "block" : "none";
+      document.getElementById("limit-hint").style.display = isTransfer ? "inline" : "none";
+      document.getElementById("btn-submit").disabled = !Bank.canTransact(acc.status);
+    }
+    typeSelect.addEventListener("change", refresh);
+    refresh();
+
+    document.getElementById("txn-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var amount = document.getElementById("amount").value;
+      var message;
+      if (typeSelect.value === "deposit") {
+        message = Bank.deposit(number, amount);
+      } else if (typeSelect.value === "withdraw") {
+        message = Bank.withdraw(number, amount);
+      } else {
+        message = Bank.transfer(number, document.getElementById("target-account").value, amount);
+      }
+      var ok = message === Bank.MSG.DEPOSIT_SUCCESS
+            || message === Bank.MSG.WITHDRAW_SUCCESS
+            || message === Bank.MSG.TRANSFER_SUCCESS;
+      showNotification(message, ok);
+      if (ok) {
+        document.getElementById("amount").value = "";
+        document.getElementById("target-account").value = "";
+      }
+      refresh();
+    });
+
+    document.getElementById("btn-back").addEventListener("click", function () {
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>

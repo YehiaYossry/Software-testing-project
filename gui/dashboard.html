@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bank - Client Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Simple Bank</h1>
+    <button type="button" id="btn-logout" class="secondary">Logout</button>
+  </header>
+  <main>
+    <h2 id="page-title">Client Dashboard</h2>
+
+    <div class="field">
+      <label for="client-name">Client Name</label>
+      <input type="text" id="client-name" readonly>
+    </div>
+    <div class="field">
+      <label for="account-number">Account Number</label>
+      <input type="text" id="account-number" readonly>
+    </div>
+    <div class="field">
+      <label for="balance">Balance</label>
+      <input type="text" id="balance" readonly>
+    </div>
+    <div class="field">
+      <strong>Status:</strong>
+      <span id="status-label" class="status-label"></span>
+    </div>
+
+    <div class="buttons">
+      <button type="button" id="btn-deposit">Deposit</button>
+      <button type="button" id="btn-withdraw">Withdraw</button>
+      <button type="button" id="btn-transfer">Transfer</button>
+      <button type="button" id="btn-statement" class="secondary">View Statement</button>
+    </div>
+
+    <div id="notification" class="notification" role="alert"></div>
+
+    <section id="statement-section" style="display:none">
+      <h3>Statement</h3>
+      <p id="statement-empty" class="hint" style="display:none">No transactions yet.</p>
+      <table id="statement-table">
+        <thead>
+          <tr><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th></tr>
+        </thead>
+        <tbody id="statement-body"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="js/bank.js"></script>
+  <script>
+    var number = Bank.currentAccountNumber();
+    if (!number) {
+      window.location.href = "index.html";
+    } else {
+      render();
+    }
+
+    function render() {
+      var acc = Bank.getAccount(number);
+      document.getElementById("client-name").value = acc.name;
+      document.getElementById("account-number").value = acc.number;
+      document.getElementById("balance").value = formatMoney(acc.balance);
+
+      var label = document.getElementById("status-label");
+      label.textContent = acc.status;
+      label.className = "status-label status-" + acc.status;
+
+      // Buttons depend on state: only Verified accounts can move money.
+      var active = Bank.canTransact(acc.status);
+      document.getElementById("btn-deposit").disabled = !active;
+      document.getElementById("btn-withdraw").disabled = !active;
+      document.getElementById("btn-transfer").disabled = !active;
+      document.getElementById("btn-statement").disabled = false;
+
+      if (!active) {
+        showNotification("Account is " + acc.status + ": view only", false);
+      }
+
+      // Message passed back from the transaction page, if any.
+      var flash = sessionStorage.getItem("flashMessage");
+      if (flash) {
+        showNotification(flash, true);
+        sessionStorage.removeItem("flashMessage");
+      }
+    }
+
+    function goTo(type) {
+      window.location.href = "transaction.html?type=" + type;
+    }
+    document.getElementById("btn-deposit").addEventListener("click", function () { goTo("deposit"); });
+    document.getElementById("btn-withdraw").addEventListener("click", function () { goTo("withdraw"); });
+    document.getElementById("btn-transfer").addEventListener("click", function () { goTo("transfer"); });
+
+    document.getElementById("btn-statement").addEventListener("click", function () {
+      var acc = Bank.getAccount(number);
+      var body = document.getElementById("statement-body");
+      body.innerHTML = "";
+      acc.statement.forEach(function (e, i) {
+        var row = document.createElement("tr");
+        row.id = "statement-row-" + i;
+        [e.type, formatMoney(e.amount), formatMoney(e.balanceAfter), e.description].forEach(function (v) {
+          var td = document.createElement("td");
+          td.textContent = v;
+          row.appendChild(td);
+        });
+        body.appendChild(row);
+      });
+      document.getElementById("statement-empty").style.display = acc.statement.length ? "none" : "block";
+      document.getElementById("statement-section").style.display = "block";
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", function () {
+      Bank.logout();
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
