@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bank - Admin Panel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Simple Bank · Admin</h1>
+    <a href="index.html" id="link-login">Client login</a>
+  </header>
+  <main>
+    <h2 id="page-title">Account State Management</h2>
+    <div class="field">
+      <label for="admin-account">Account</label>
+      <select id="admin-account"></select>
+    </div>
+    <p><strong>Current status:</strong> <span id="admin-status" class="status-label"></span></p>
+
+    <div class="buttons">
+      <button type="button" id="btn-verify">Verify</button>
+      <button type="button" id="btn-violation">Report Violation</button>
+      <button type="button" id="btn-appeal">Approve Appeal</button>
+      <button type="button" id="btn-close" class="danger">Close Account</button>
+    </div>
+    <p class="hint">
+      All four buttons stay enabled on purpose, so illegal transitions can be tried
+      and the error message checked.
+    </p>
+
+    <div id="notification" class="notification" role="alert"></div>
+
+    <table id="accounts-table">
+      <thead><tr><th>Number</th><th>Name</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody id="accounts-body"></tbody>
+    </table>
+  </main>
+  <script src="js/bank.js"></script>
+  <script>
+    var select = document.getElementById("admin-account");
+
+    function render() {
+      var selected = select.value;
+      var accounts = Bank.getAllAccounts();
+      select.innerHTML = "";
+      var body = document.getElementById("accounts-body");
+      body.innerHTML = "";
+      accounts.forEach(function (a) {
+        var opt = document.createElement("option");
+        opt.value = a.number;
+        opt.textContent = a.number + " - " + a.name;
+        select.appendChild(opt);
+
+        var row = document.createElement("tr");
+        row.id = "account-row-" + a.number;
+        [a.number, a.name, formatMoney(a.balance), a.status].forEach(function (v) {
+          var td = document.createElement("td");
+          td.textContent = v;
+          row.appendChild(td);
+        });
+        body.appendChild(row);
+      });
+      if (selected) select.value = selected;
+      var acc = Bank.getAccount(select.value);
+      var label = document.getElementById("admin-status");
+      label.textContent = acc.status;
+      label.className = "status-label status-" + acc.status;
+    }
+
+    function act(fn) {
+      var result = fn(select.value);
+      showNotification(result.message, result.ok);
+      render();
+    }
+
+    select.addEventListener("change", render);
+    document.getElementById("btn-verify").addEventListener("click", function () { act(Bank.verify); });
+    document.getElementById("btn-violation").addEventListener("click", function () { act(Bank.reportViolation); });
+    document.getElementById("btn-appeal").addEventListener("click", function () { act(Bank.appeal); });
+    document.getElementById("btn-close").addEventListener("click", function () { act(Bank.adminClose); });
+    render();
+  </script>
+</body>
+</html>

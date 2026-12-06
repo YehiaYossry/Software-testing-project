@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bank - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header><h1>Simple Bank</h1></header>
+  <main>
+    <h2 id="page-title">Client Login</h2>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="account-number">Account Number</label>
+        <input type="text" id="account-number" name="accountNumber" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password">
+      </div>
+      <div class="buttons">
+        <button type="submit" id="btn-login">Login</button>
+      </div>
+    </form>
+    <div id="notification" class="notification" role="alert"></div>
+    <p class="hint">
+      Demo accounts: 1001 / pass1001 (Verified), 1002 / pass1002 (Suspended),
+      1003 / pass1003 (Closed), 1004 / pass1004 (Unverified), 1005 / pass1005 (Verified).
+    </p>
+    <p class="hint">
+      <a href="#" id="link-reset-data">Reset demo data</a> ·
+      <a href="admin.html" id="link-admin">Admin panel</a>
+    </p>
+  </main>
+  <script src="js/bank.js"></script>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var number = document.getElementById("account-number").value;
+      var password = document.getElementById("password").value;
+      var message = Bank.login(number, password);
+      if (message === Bank.MSG.LOGIN_SUCCESS) {
+        window.location.href = "dashboard.html";
+      } else {
+        showNotification(message, false);
+      }
+    });
+    document.getElementById("link-reset-data").addEventListener("click", function (e) {
+      e.preventDefault();
+      Bank.resetData();
+      showNotification("Demo data reset", true);
+    });
+  </script>
+</body>
+</html>
