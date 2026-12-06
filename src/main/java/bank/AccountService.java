@@ -62,26 +62,27 @@ public class AccountService {
     // transition happened, false if it is illegal or the account is missing.
     // ------------------------------------------------------------------
 
-    /** Verify: Unverified -> Verified. */
+    /** event(Verify): Unverified -> Verified. */
     public boolean verify(String accountNumber) {
         return transition(accountNumber, AccountStatus.UNVERIFIED, AccountStatus.VERIFIED);
     }
 
-    /** Violation: Verified -> Suspended. */
+    /** event(Violation): Verified -> Suspended. */
     public boolean reportViolation(String accountNumber) {
         return transition(accountNumber, AccountStatus.VERIFIED, AccountStatus.SUSPENDED);
     }
 
-    /** Appeal: Suspended -> Verified. */
+    /** event(Appeal): Suspended -> Verified. */
     public boolean appeal(String accountNumber) {
         return transition(accountNumber, AccountStatus.SUSPENDED, AccountStatus.VERIFIED);
     }
 
-    /** AdminAction: Unverified, Verified or Suspended -> Closed. Closed accounts cannot be closed again. */
+    /** AdminAction: Verified or Suspended -> Closed.*/
     public boolean adminClose(String accountNumber) {
         ClientAccount account = repository.findByNumber(accountNumber);
         if (account == null) return false;
-        if (AccountStatus.CLOSED.equals(account.getStatus())) return false;
+        String status = account.getStatus();
+        if (!AccountStatus.VERIFIED.equals(status) && !AccountStatus.SUSPENDED.equals(status)) return false;
         account.setStatus(AccountStatus.CLOSED);
         repository.save(account);
         return true;
