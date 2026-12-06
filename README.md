@@ -82,10 +82,12 @@ Call flow (integration testing): **GUI → ClientController → TransactionProce
 | Verify | Unverified | Verified | `verify(n)` |
 | Violation | Verified | Suspended | `reportViolation(n)` |
 | Appeal | Suspended | Verified | `appeal(n)` |
-| AdminAction | Unverified, Verified, Suspended | Closed | `adminClose(n)` |
+| AdminAction | Verified, Suspended | Closed | `adminClose(n)` |
 
 - Any other transition is illegal: the method returns `false` and the status does not change.
 - Closed is a final state; nothing leaves it.
+- An Unverified account cannot be closed: AdminAction only starts from Verified or Suspended
+  (`adminClose` returns `false` and the GUI shows "Illegal transition: AdminAction is not allowed from Unverified").
 - New accounts (`openAccount`) start as Unverified. Opening fails for a blank or
   duplicate number or a negative initial balance.
 

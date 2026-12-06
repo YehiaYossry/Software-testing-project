@@ -5,7 +5,7 @@ package bank;
  * They are plain Strings so they match what Account.setStatus(...) expects.
  *
  *   Unverified --Verify--> Verified --Violation--> Suspended --Appeal--> Verified
- *   any state except Closed --AdminAction--> Closed   (Closed is final)
+ *   *   Verified or Suspended --AdminAction--> Closed   (Closed is final)
  */
 public final class AccountStatus {
 

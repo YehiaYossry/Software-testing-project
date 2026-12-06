@@ -177,7 +177,9 @@ var Bank = (function () {
     var data = load();
     var acc = data[number];
     if (!acc) return { ok: false, message: MSG.ACCOUNT_NOT_FOUND };
-    var allowed = requiredFrom === "*" ? acc.status !== "Closed" : acc.status === requiredFrom;
+         var allowed = requiredFrom === "*"
+           ? (acc.status === "Verified" || acc.status === "Suspended")
+           : acc.status === requiredFrom;
     if (!allowed) {
       return { ok: false, message: "Illegal transition: " + actionName + " is not allowed from " + acc.status };
     }
