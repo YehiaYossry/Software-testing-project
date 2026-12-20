@@ -37,7 +37,7 @@ public class TransactionProcessor {
             case WITHDRAW:
                 return service.withdraw(tx.getAccountNumber(), amount); //14
             case TRANSFER:
-                if (tx.getTargetAccount() == null) {          //15        // D5
+                if (tx.getTargetAccount() == null) {          //15
                     return TransactionResult.INVALID_REQUEST; //16
                 } //17
                 return service.transfer(tx.getAccountNumber(), tx.getTargetAccount(), amount); //18
