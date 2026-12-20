@@ -22,7 +22,6 @@ class CreditScoreServiceTest {
     }
 
     private static final String ACC = "1001";
-    private final static String account = "1001";
     private AccountService accountService;
     private FakeCreditBureau bureau;
     private CreditScoreService creditService;
@@ -206,7 +205,7 @@ class CreditScoreServiceTest {
     // ----------rule 3 tests-------------
     @Test
     @DisplayName("TC24 bureau returns 900 -> 'Invalid credit score'")
-    void tc24_closedNotAllowed() {
+    void tc24_bureauScoreAboveRange() {
         makeVerified();
         bureau.scoreToReturn = 900;
         CreditCheckResult result = creditService.checkCredit(ACC);
@@ -264,6 +263,15 @@ class CreditScoreServiceTest {
         assertEquals(CreditRating.EXCELLENT, result.getRating());
         assertTrue(result.isLoanEligible());
         assertEquals(50000.0, result.getMaxLoanAmount(), 0.001);
+    }
+
+    @Test
+    @DisplayName("TC29 bureau returns 299 -> 'Invalid credit score'")
+    void tc29_bureauScoreBelowRange() {
+        makeVerified();
+        bureau.scoreToReturn = 299;
+        CreditCheckResult result = creditService.checkCredit(ACC);
+        assertFailed(result, CreditScoreService.INVALID_SCORE);
     }
 
 
