@@ -16,6 +16,7 @@
         <junit.version>5.11.4</junit.version>
         <mockito.version>5.14.2</mockito.version>
         <jacoco.version>0.8.13</jacoco.version>
+        <selenium.version>4.27.0</selenium.version>
     </properties>
 
     <dependencies>
@@ -26,7 +27,13 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-
+        <!-- Selenium WebDriver for the UI tests (Chrome must be installed) -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Mockito: mocks the AccountRepository in integration tests -->
         <dependency>
             <groupId>org.mockito</groupId>
